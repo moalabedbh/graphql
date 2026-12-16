@@ -1,5 +1,6 @@
 import { getToken, login, logout } from "./auth.js";
-import { graphqlRequest, USER_QUERY } from "./api.js";
+import { graphqlRequest, USER_QUERY, XP_QUERY } from "./api.js";
+import { EVENT_PATH } from "./url.js";
 
 const loginView = document.getElementById("login-view");
 const profileView = document.getElementById("profile-view");
@@ -11,6 +12,7 @@ const logoutBtn = document.getElementById("logout-btn");
 const userName = document.getElementById("user-name");
 const userLogin = document.getElementById("user-login");
 const auditRatio = document.getElementById("audit-ratio");
+const totalXp = document.getElementById("total-xp");
 
 function render(){
     const hasToken = getToken() !== null;
@@ -40,13 +42,37 @@ logoutBtn.addEventListener("click", () => {
 });
 
 async function loadProfile() {
+    userName.textContent = "Loading...";
+    userLogin.textContent = "Loading...";
+    auditRatio.textContent = "Loading...";
+    totalXp.textContent = "Loading...";
     try {
         const data = await graphqlRequest(USER_QUERY);
         const user = data.user[0];
         userName.textContent = user.login;
         userLogin.textContent = user.login;
         auditRatio.textContent = user.auditRatio.toFixed(1);
+        const xp = await graphqlRequest(XP_QUERY);
+        const moduleXp = xp.transaction.filter((row) =>
+            row.path.startsWith(`${EVENT_PATH}/`) &&
+            !row.path.startsWith(`${EVENT_PATH}/piscine-js/`) &&
+            !row.path.startsWith(`${EVENT_PATH}/prompt-piscine/`)
+        );
+        const total = moduleXp.reduce((sum,row) => sum+row.amount,0);
+        totalXp.textContent = `${Math.round(total/1000)} kB`;
+
     } catch (error) {
+        if (error.code === "invalid-jwt"){
+            logout();
+            render();
+            loginError.textContent = "Your session has expired. Please sign in again.";
+            return;
+        }
+        userName.textContent = "Unavailable";
+        userLogin.textContent = "Unavailable";
+        auditRatio.textContent = "Unavailable";
+        totalXp.textContent = "Unavailable";
+
         console.error(error);
     }
     

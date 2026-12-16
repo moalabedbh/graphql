@@ -44,7 +44,9 @@ export async function graphqlRequest(query) {
 
     const json = await res.json();
     if (json.errors) {
-        throw new Error(json.errors[0].message);
+        const error = new Error(json.errors[0].message);
+        error.code = json.errors[0].extensions?.code;
+        throw error;
     }
     return json.data;
 }
