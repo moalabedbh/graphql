@@ -4,7 +4,7 @@ A profile page that shows a student's own Reboot01 data. It signs in to the scho
 
 Built with plain HTML, CSS and JavaScript modules, without any libraries.
 
-**Live page:** _coming soon_
+**Live page:** (https://moalabedbh.github.io/graphql/)
 
 ## Features
 
