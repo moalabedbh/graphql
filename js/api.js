@@ -12,10 +12,15 @@ export const USER_QUERY =`
 
 export const RESULT_QUERY=`
 {
-  result (limit:5){
+  result(
+    where: { grade: { _is_null: false } }
+    order_by: { createdAt: desc }
+    limit: 5
+  ) {
     grade
-    path
-    user {login}
+    object {
+      name
+    }
   }
 }`;
 

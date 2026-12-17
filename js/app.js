@@ -1,6 +1,7 @@
 import { getToken, login, logout } from "./auth.js";
-import { graphqlRequest, USER_QUERY, XP_QUERY } from "./api.js";
+import { graphqlRequest, USER_QUERY, XP_QUERY, RESULT_QUERY } from "./api.js";
 import { EVENT_PATH } from "./url.js";
+import { drawXpOverTime, drawXpByProject } from "./graphs.js";
 
 const loginView = document.getElementById("login-view");
 const profileView = document.getElementById("profile-view");
@@ -13,6 +14,10 @@ const userName = document.getElementById("user-name");
 const userLogin = document.getElementById("user-login");
 const auditRatio = document.getElementById("audit-ratio");
 const totalXp = document.getElementById("total-xp");
+const xpTimeGraph = document.getElementById("xp-time-graph");
+const xpProjectGraph = document.getElementById("xp-project-graph");
+const latestResult = document.getElementById("latest-results");
+
 
 function render(){
     const hasToken = getToken() !== null;
@@ -46,6 +51,7 @@ async function loadProfile() {
     userLogin.textContent = "Loading...";
     auditRatio.textContent = "Loading...";
     totalXp.textContent = "Loading...";
+
     try {
         const data = await graphqlRequest(USER_QUERY);
         const user = data.user[0];
@@ -60,6 +66,18 @@ async function loadProfile() {
         );
         const total = moduleXp.reduce((sum,row) => sum+row.amount,0);
         totalXp.textContent = `${Math.round(total/1000)} kB`;
+
+        drawXpOverTime(xpTimeGraph,moduleXp);
+        drawXpByProject(xpProjectGraph,moduleXp);
+
+        const results = await graphqlRequest(RESULT_QUERY);
+        const items = results.result.map((row) => {
+            const item = document.createElement("li");
+            const status = row.grade >= 1 ? "PASS" : "FAIL";
+            item.textContent = `${row.object.name}: ${status}`;
+            return item;
+        })
+        latestResult.replaceChildren(...items);
 
     } catch (error) {
         if (error.code === "invalid-jwt"){
