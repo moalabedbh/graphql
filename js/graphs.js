@@ -60,7 +60,7 @@ export function drawXpByProject(container, rows) {
         container.textContent = "No XP yet.";
         return;
     }
-    
+
     const svg = createShape("svg", { viewBox: "0 0 600 300"});
 
     const top = [...rows].sort((a,b) => b.amount - a.amount).slice(0, 10);

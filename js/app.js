@@ -51,6 +51,10 @@ async function loadProfile() {
     userLogin.textContent = "Loading...";
     auditRatio.textContent = "Loading...";
     totalXp.textContent = "Loading...";
+    //Old data stays visible 
+    xpTimeGraph.replaceChildren();
+    xpProjectGraph.replaceChildren();
+    latestResult.replaceChildren();
 
     try {
         const data = await graphqlRequest(USER_QUERY);

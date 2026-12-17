@@ -1,17 +1,16 @@
-/* Must stay on the first line: @import is ignored after other rules */
 @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&display=swap");
 
-/* 1. Colours: sampled from the Reboot01 dashboard */
+/* 1. Colours:  */
 :root {
-    color-scheme: dark; /* native controls and scrollbars go dark too */
+    color-scheme: dark; 
     --bg: #1a191c;
     --card: #272529;
     --text: #e8e1f0;
     --muted: #a3a3a4;
     --border: #807f7f;
-    --accent: #9969ff;       /* graphs, lines, focus */
-    --accent-light: #caadff; /* small purple text: readable on dark */
-    --button: #651bf9;       /* dark enough for white text */
+    --accent: #9969ff;       
+    --accent-light: #caadff; 
+    --button: #651bf9;      
     --error: #ffa482;
     --radius: 2px;
 }
@@ -19,7 +18,6 @@
 /* 2. Base */
 * { box-sizing: border-box; }
 
-/* Keeps hidden views hidden, even if another rule sets display */
 [hidden] { display: none !important; }
 
 body {
@@ -64,7 +62,7 @@ button:hover { filter: brightness(1.15); }
 
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
-/* 3. Cards: the same look for the login and the profile sections */
+/* 3. Cards: */
 #login-view,
 #profile-view section {
     padding: 24px;
@@ -87,7 +85,7 @@ button:hover { filter: brightness(1.15); }
 
 #profile-view header {
     display: flex;
-    flex-wrap: wrap; /* the button drops below a long name on mobile */
+    flex-wrap: wrap; 
     justify-content: space-between;
     align-items: center;
     gap: 16px;
@@ -114,12 +112,10 @@ dd { margin: 0; font-weight: 700; }
 figure { margin: 0 0 32px; }
 figcaption { margin-bottom: 8px; color: var(--accent-light); }
 
-/* Small screens scroll the graph instead of shrinking its text */
 figure div { overflow-x: auto; }
 
 svg { display: block; width: 100%; min-width: 480px; }
 svg text { fill: var(--text); }
 svg rect { fill: var(--accent); }
 
-/* Without fill: none, SVG fills the area under the line with black */
 svg polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
