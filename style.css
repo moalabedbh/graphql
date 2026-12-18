@@ -119,3 +119,21 @@ svg text { fill: var(--text); }
 svg rect { fill: var(--accent); }
 
 svg polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+
+
+/* 7. Boot log: a full-screen layer over the profile while it loads */
+#boot-log {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    margin: 0;
+    padding: 20vh 8vw;
+    background: var(--bg);
+    color: var(--accent-light);
+    font-size: clamp(13px, 1.6vw, 16px);
+    line-height: 1.9;
+    white-space: pre-wrap;
+    transition: opacity 0.5s;
+}
+
+#boot-log.fade { opacity: 0; }

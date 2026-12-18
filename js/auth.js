@@ -36,3 +36,18 @@ export async function login(identifier, password) {
     const token = await res.json();
     localStorage.setItem(TOKEN_KEY, token);
 }
+
+// Reads the user ID from the JWT payload: the spec asks us to inspect the token.
+export function getUserId() {
+    const token = getToken();
+    if (!token) return null;
+
+    try {
+        // The payload is base64url: convert it to normal base64 for atob
+        const part = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(atob(part));
+        return payload.sub ?? payload["https://hasura.io/jwt/claims"]?.["x-hasura-user-id"] ?? null;
+    } catch {
+        return null; // broken token: show "UNKNOWN" instead of crashing
+    }
+}

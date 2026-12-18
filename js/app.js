@@ -1,4 +1,4 @@
-import { getToken, login, logout } from "./auth.js";
+import { getToken, login, logout, getUserId } from "./auth.js";
 import { graphqlRequest, USER_QUERY, XP_QUERY, RESULT_QUERY } from "./api.js";
 import { EVENT_PATH } from "./url.js";
 import { drawXpOverTime, drawXpByProject } from "./graphs.js";
@@ -17,6 +17,46 @@ const totalXp = document.getElementById("total-xp");
 const xpTimeGraph = document.getElementById("xp-time-graph");
 const xpProjectGraph = document.getElementById("xp-project-graph");
 const latestResult = document.getElementById("latest-results");
+const bootLogEl = document.getElementById("boot-log");
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+
+// padEnd fills with dots, so every value starts in the same column
+async function typeLine(label, value) {
+    const text = `> ${label} `.padEnd(24, ".") + ` ${value}\n`;
+
+    if (reduceMotion) {
+        bootLogEl.textContent += text; // no animation: show the line at once
+        return;
+    }
+    for (const ch of text) {
+        bootLogEl.textContent += ch;
+        await sleep(18);
+    }
+    await sleep(200);
+}
+
+// Each line is printed only after its step really happened
+async function bootLog(profileReady) {
+    bootLogEl.textContent = "";
+    bootLogEl.classList.remove("fade");
+    bootLogEl.hidden = false;
+
+    await typeLine("SIGN-IN", "OK");
+    await typeLine("JWT USER ID", getUserId() ?? "UNKNOWN");
+    await typeLine("PROFILE", "LOADING");
+
+    const ok = await profileReady; // waits for the real GraphQL data
+    await typeLine("PROFILE", ok ? "READY" : "FAILED");
+
+    if (!reduceMotion) {
+        await sleep(600);
+        bootLogEl.classList.add("fade");
+        await sleep(500); // let the fade finish before hiding
+    }
+    bootLogEl.hidden = true;
+}
 
 
 function render(){
@@ -25,7 +65,7 @@ function render(){
     loginView.hidden = hasToken;
     profileView.hidden = !hasToken;
 
-    if (hasToken) loadProfile();
+    if (hasToken) return loadProfile();
 }
 
 loginForm.addEventListener("submit", async (event) => {
@@ -33,9 +73,10 @@ loginForm.addEventListener("submit", async (event) => {
     loginError.textContent = "";
     
     try {
-        await login(identifier.value,password.value);
-        render();
-        loginForm.reset();
+    await login(identifier.value, password.value);
+    loginForm.reset();
+    const profileReady = render(); // starts loading now, while the log types
+    await bootLog(profileReady);
     } catch (error) {
         loginError.textContent = error.message;
     }
@@ -82,6 +123,7 @@ async function loadProfile() {
             return item;
         })
         latestResult.replaceChildren(...items);
+        return true;
 
     } catch (error) {
         if (error.code === "invalid-jwt"){
@@ -96,6 +138,7 @@ async function loadProfile() {
         totalXp.textContent = "Unavailable";
 
         console.error(error);
+        return false;
     }
     
 }
